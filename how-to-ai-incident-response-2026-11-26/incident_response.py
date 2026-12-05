@@ -36,18 +36,22 @@ class Incident:
     timeline: list = field(default_factory=list)
     acked: bool = False
     resolved: bool = False
+    level: int = 0            # escalation level: 0 is the primary owner
+    last_action: float = 0.0  # when the escalation clock last restarted
     def log(self, ts, msg):
         self.timeline.append((ts, msg))
 
 class OnCall:
     def __init__(self, rotation):
-        self.rotation = rotation  # list of names, primary first
+        self.rotation = list(rotation)  # ordered names, primary first
     def primary(self):
         return self.rotation[0]
+    def owner_at(self, level):
+        """Owner for an escalation level, wrapping around the rotation."""
+        return self.rotation[level % len(self.rotation)]
     def escalate(self, incident):
-        if len(self.rotation) > 1:
-            self.rotation = self.rotation[1:] + self.rotation[:1]
-        incident.owner = self.rotation[0]
+        incident.level += 1
+        incident.owner = self.owner_at(incident.level)
         return incident.owner
 
 class IncidentManager:
@@ -60,6 +64,7 @@ class IncidentManager:
         self.counter += 1
         sev = classify(alert)
         inc = Incident(f"INC-{self.counter:04d}", alert["title"], sev, self.oncall.primary(), now)
+        inc.last_action = now
         inc.log(now, f"Opened as {sev} via {SEVERITY[sev]['channel']}, owner {inc.owner}")
         self.incidents[inc.id] = inc
         return inc
@@ -72,8 +77,9 @@ class IncidentManager:
             if inc.resolved or inc.acked:
                 continue
             limit = SEVERITY[inc.severity]["escalate_min"] * 60
-            if now - inc.created > limit:
+            if now - inc.last_action > limit:
                 new_owner = self.oncall.escalate(inc)
+                inc.last_action = now
                 inc.log(now, f"No ack in time, escalated to {new_owner}")
                 out.append(inc)
         return out
@@ -98,9 +104,18 @@ def demo():
     print(c.id, c.severity, c.owner)
     assert (a.severity, b.severity, c.severity) == ("SEV1", "SEV3", "SEV4")
     esc = mgr.check_escalations(base + 16 * 60)
-    print("escalated:", [i.id for i in esc])
-    assert [i.id for i in esc] == [a.id]
-    mgr.ack(a, now=base + 17 * 60)
+    print("escalated at +16 min:", [i.id for i in esc], "owner now", a.owner)
+    assert [i.id for i in esc] == [a.id] and a.owner == "bruno"
+    again = mgr.check_escalations(base + 17 * 60)
+    print("escalated at +17 min:", [i.id for i in again])
+    assert again == [], "the escalation clock must restart after an escalation"
+    d = mgr.open({"title": "Disk usage notice on the eval box"}, now=base + 17 * 60)
+    print(d.id, d.severity, d.owner)
+    assert d.owner == "alice", "escalating one incident must not move the primary"
+    esc2 = mgr.check_escalations(base + 32 * 60)
+    print("escalated at +32 min:", [i.id for i in esc2], "owner now", a.owner)
+    assert [i.id for i in esc2] == [a.id] and a.owner == "carla"
+    mgr.ack(a, now=base + 33 * 60)
     mgr.resolve(a, now=base + 55 * 60)
     print(mgr.postmortem(a))
     print("OK: severity, escalation and postmortem flow verified")

@@ -1,0 +1,22 @@
+INC-0001 SEV1 alice
+INC-0002 SEV3 alice
+INC-0003 SEV4 alice
+escalated at +16 min: ['INC-0001'] owner now bruno
+escalated at +17 min: []
+INC-0004 SEV4 alice
+escalated at +32 min: ['INC-0001'] owner now carla
+# Postmortem INC-0001: Checkout model error rate 32 percent
+Severity: SEV1
+Owner: carla
+
+## Timeline
+- 22:13 Opened as SEV1 via page, owner alice
+- 22:29 No ack in time, escalated to bruno
+- 22:45 No ack in time, escalated to carla
+- 22:46 Acknowledged by carla
+- 23:08 Resolved
+
+## Follow ups
+- Add an alert for the first failing signal.
+- Add a runbook link to the alert payload.
+OK: severity, escalation and postmortem flow verified
