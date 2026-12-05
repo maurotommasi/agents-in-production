@@ -1,0 +1,19 @@
+Traffic: 200 users, canary v2 served 23, stable v1 served 177 (target 10 percent canary)
+Determinism check: every user resolved to the same version twice.
+Sample render for user-000: You are a support agent for Northwind. Answer the customer about a delayed parce...
+Gate on v2 canary: ROLL BACK
+  - negative rate 11.0% is above the 8% limit
+  - p95 latency 4600 ms is above the 4000 ms limit
+After rollback: all 200 users back on v1, no deploy needed.
+Gate on v3 canary: PROMOTE (canary metrics inside thresholds)
+After promotion: all 200 users on v3.
+
+Audit trail
+  registered support_reply v1 by Priya (support lead): the original tone: correct, a bit stiff
+  registered support_reply v2 by Priya (support lead): warmer tone, names the next step and when it happens
+  canary started: support_reply v2 at 10%
+  rolled back support_reply canary v2; stable stays v1
+  registered support_reply v3 by Priya (support lead): v2 tone with the latency fix: shorter system text
+  canary started: support_reply v3 at 10%
+  promoted support_reply v3 to stable (was v1)
+Self-checks passed: distribution, determinism, rollback and promotion all behave as designed.
