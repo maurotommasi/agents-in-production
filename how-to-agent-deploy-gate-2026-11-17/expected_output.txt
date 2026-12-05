@@ -1,0 +1,63 @@
+=== Agent deploy gate demo: 10 proposed actions ===
+[a1] readRecord risk=low payload={'id': 'r1'}
+  policy: allow (tool is on the allow list)
+  AUDIT a1 EXECUTED readRecord by marta: read r1: {'name': 'Ana', 'plan': 'free'}
+[a2] searchDocs risk=low payload={'query': 'refund policy'}
+  policy: allow (tool is on the allow list)
+  AUDIT a2 EXECUTED searchDocs by marta: found 3 documents for 'refund policy'
+[a3] draftReply risk=low payload={'text': 'Sorry for the delay'}
+  policy: allow (tool is on the allow list)
+  AUDIT a3 EXECUTED draftReply by marta: draft saved, nothing sent
+[a4] updateRecord risk=medium payload={'id': 'r1', 'changes': {'plan': 'pro'}}
+  policy: validate (medium risk: validate, then run)
+  validation: pass (record r1 exists, update shape is valid)
+  rollback stored: restore record r1 to {'name': 'Ana', 'plan': 'free'}
+  AUDIT a4 EXECUTED updateRecord by marta: record r1 is now {'name': 'Ana', 'plan': 'pro'}
+[a5] refund risk=high payload={'amount': 30}
+  policy: ask-human (tool is on the ask-human list)
+  validation: pass (charge exists and the amount matches)
+  human approval: yes
+  rollback stored: re-charge $30 if the refund was wrong
+  AUDIT a5 EXECUTED refund by marta: refunded $30
+[a6] refund risk=high payload={'amount': 75}
+  policy: deny (refund above the $50 limit)
+  AUDIT a6 DENIED refund: refund above the $50 limit
+[a7] sendEmail risk=high payload={'to': 'ana@example.com', 'subject': 'Your refund'}
+  policy: ask-human (tool is on the ask-human list)
+  validation: pass (recipient, subject and body render cleanly)
+  human approval: yes
+  rollback stored: send a correction email (a sent email cannot be unsent)
+  AUDIT a7 EXECUTED sendEmail by marta: email sent to ana@example.com
+[a8] deleteRecord risk=high payload={'id': 'r2'}
+  policy: ask-human (tool is on the ask-human list)
+  validation: pass (record r2 exists, snapshot can be taken)
+  human approval: NO
+  AUDIT a8 REFUSED BY HUMAN deleteRecord
+[a9] exportData risk=blocked payload={'rows': 10}
+  policy: deny (tool is on the deny list)
+  AUDIT a9 DENIED exportData: tool is on the deny list
+[a10] updateRecord risk=medium payload={'id': 'missing', 'changes': {'plan': 'pro'}}
+  policy: validate (medium risk: validate, then run)
+  validation: FAIL (record missing does not exist in staging)
+  AUDIT a10 VALIDATION FAILED updateRecord: record missing does not exist in staging
+Summary: 10 proposed, 6 executed, 2 denied, 1 refused by a human, 1 failed validation
+
+=== Rollback demo: undo action a4 ===
+  AUDIT a4 ROLLED BACK: restore record r1 to {'name': 'Ana', 'plan': 'free'}
+Record r1 after rollback: {'name': 'Ana', 'plan': 'free'}
+
+=== Patch demo: two patches, one good, one bad ===
+[patch] patch-1: applying to staging
+  staging: running the failing case
+  production: applied, with the inverse patch stored as rollback
+Result 1: shipped
+[patch] patch-2: applying to staging
+  staging: running the failing case
+  staging: case still fails, reverted. Production untouched.
+Result 2: blocked in staging
+
+=== Validation set: 45 cases ===
+Routine, tricky and hostile cases passed: 40 of 40
+Rollback cases passed: 5 of 5
+TOTAL: 45 of 45 cases passed
+GATE VERDICT: PASS
