@@ -1,0 +1,20 @@
+run-1 summary: {'run': 'run-1', 'states': {'done': 4}, 'spent': 0.4, 'events': 9, 'completed': ['run-1-t1', 'run-1-t2', 'run-1-t3', 'run-1-t4']}
+   run-1-t1 evidence: market evidence for agent orchestration
+   run-1-t2 draft about Launch brief from the research evidence
+   run-1-t3 approved: Check the brief for unsupported claims
+   run-1-t4 artifact 78cc69a7 for Sample artifact that shows the workflow 
+  event planned 4 tasks for goal: Produce a launch brief with a sample artifact
+  event claimed run-1-t1 by research worker
+  event done run-1-t1 cost 0.08
+  event claimed run-1-t2 by write worker
+  event done run-1-t2 cost 0.12
+  event claimed run-1-t3 by critique worker
+  event done run-1-t3 cost 0.05
+  event claimed run-1-t4 by code worker
+  event done run-1-t4 cost 0.15
+run-2 summary: {'run': 'run-2', 'states': {'done': 2}, 'spent': 0.13, 'events': 8, 'completed': ['run-2-t1', 'run-2-t2']}
+ run-2 critique attempts: 2 status: done
+run-3 summary: {'run': 'run-3', 'states': {'done': 4}, 'spent': 0.4, 'events': 9, 'completed': ['run-3-t1', 'run-3-t3', 'run-3-t2', 'run-3-t4']}
+ run-3 completion order: ['run-3-t1', 'run-3-t3', 'run-3-t2', 'run-3-t4']
+run-4 summary: {'run': 'run-4', 'states': {'done': 6, 'budget_blocked': 1, 'queued': 1}, 'spent': 0.9, 'events': 14, 'completed': ['run-4-t1', 'run-4-t2', 'run-4-t3', 'run-4-t4', 'run-4-t5', 'run-4-t6']}
+all self-checks passed
