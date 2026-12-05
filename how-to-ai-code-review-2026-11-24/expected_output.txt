@@ -1,0 +1,18 @@
+pr-101 decision: approved | findings: 0
+   audit events: 2
+pr-102 decision: blocked | findings: 1
+   critical secret config.py line 2 hardcoded secret
+   audit events: 2
+pr-103 decision: needs_human | findings: 0
+   audit events: 2
+pr-104 decision: blocked | findings: 2
+   high risk jobs.py line 2 dynamic code execution
+   high risk jobs.py line 3 shell call with string input
+   audit events: 2
+pr-105 decision: needs_human | findings: 0
+   audit events: 2
+pr-106 decision: approved | findings: 0
+   audit events: 2
+pr-107 decision: needs_human | findings: 0
+   audit events: 2
+All checks passed.
