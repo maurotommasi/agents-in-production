@@ -1,0 +1,6 @@
+served: {'value': 2400, 'fresh': True, 'status': 'ok', 'event_ts': '2026-11-28T12:00:00'}
+served 20 minutes later: {'value': 2400, 'fresh': False, 'status': 'stale', 'event_ts': '2026-11-28T12:00:00'}
+point in time at day 3: (3000, datetime.datetime(2026, 11, 22, 12, 0))
+served u2 after delete: {'value': 0, 'fresh': True, 'status': 'ok', 'event_ts': '2026-11-20T13:00:00'}
+offline rows: 5
+OK: window, dedup, delete, freshness, point in time and skew audit all correct

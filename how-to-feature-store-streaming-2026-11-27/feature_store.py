@@ -3,26 +3,34 @@
 
 One feature end to end: play events arrive, a streaming job maintains a
 rolling 7 day watch count per user, the value is registered with a
-version and a data contract, written to an online store for low latency
-serving and to an offline log for training, with point in time correct
-joins so training never sees the future.
+version, an owner and a data contract, written to an online store for
+low latency serving and to an offline log for training, with point in
+time correct joins so training never sees the future.
+
+Events carry a unique event id, and the streaming job counts each id
+once, so a redelivered event never double counts. A delete event
+removes the play it names. Serving enforces the freshness contract
+from the registry, and only that contract.
 
 Standard library only. Setup: no install step.
 Run: python3 feature_store.py
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 WINDOW = timedelta(days=7)
 FRESH_LIMIT = timedelta(minutes=15)
+FEATURE = "watch_sec_7d"
 
 
 @dataclass(frozen=True)
 class PlayEvent:
+    event_id: str        # unique per event, the deduplication key
     user_id: str
     content_id: str
-    ts: datetime
+    ts: datetime         # event time, when the play happened
     watch_sec: int
+    deleted: bool = False  # True means: remove the play for content_id
 
 
 @dataclass
@@ -32,7 +40,8 @@ class FeatureDef:
     entity: str          # the key the feature is about, here user_id
     dtype: str
     description: str
-    max_age: timedelta   # freshness contract, serving refuses older data
+    owner: str           # a named person, never a team alias
+    max_age: timedelta   # freshness contract, serving flags older data
 
 
 class Registry:
@@ -87,56 +96,110 @@ class OfflineLog:
 
 
 class StreamingJob:
-    """Maintains the rolling window feature from the event stream."""
+    """Maintains the rolling window feature from the event stream.
+
+    One definition, two outputs: every accepted event recomputes the
+    value once and writes the identical value to the online store and
+    the offline log. Duplicate event ids are ignored, so a redelivery
+    from the event log changes nothing.
+    """
 
     def __init__(self, online, offline):
         self.online = online
         self.offline = offline
-        self._events = {}  # entity -> list of (ts, watch_sec)
+        self._events = {}  # entity -> list of (ts, watch_sec, content_id)
+        self._seen = set()  # event ids already counted
+
+    def _value_as_of(self, user_id, ts):
+        cutoff = ts - WINDOW
+        return sum(w for (t, w, _c) in self._events.get(user_id, [])
+                   if cutoff < t <= ts)
 
     def on_event(self, ev):
+        if ev.event_id in self._seen:
+            return self._value_as_of(ev.user_id, ev.ts)
+        self._seen.add(ev.event_id)
         hist = self._events.setdefault(ev.user_id, [])
-        hist.append((ev.ts, ev.watch_sec))
-        cutoff = ev.ts - WINDOW
-        hist[:] = [(t, w) for (t, w) in hist if t > cutoff]
-        value = sum(w for _, w in hist)
-        self.online.put("watch_sec_7d", ev.user_id, value, ev.ts)
-        self.offline.append("watch_sec_7d", ev.user_id, value, ev.ts)
+        if ev.deleted:
+            hist[:] = [(t, w, c) for (t, w, c) in hist
+                       if c != ev.content_id]
+        else:
+            hist.append((ev.ts, ev.watch_sec, ev.content_id))
+        value = self._value_as_of(ev.user_id, ev.ts)
+        self.online.put(FEATURE, ev.user_id, value, ev.ts)
+        self.offline.append(FEATURE, ev.user_id, value, ev.ts)
         return value
 
 
 def serve(registry, online, user_id, now):
-    """Serve one feature, enforcing the freshness contract."""
-    d = registry.get("watch_sec_7d", 1)
-    row = online.get("watch_sec_7d", user_id)
+    """Serve one feature, enforcing the registry freshness contract."""
+    d = registry.get(FEATURE, 1)
+    row = online.get(FEATURE, user_id)
     if row is None:
-        return {"value": 0, "fresh": True, "note": "no history, default 0"}
+        return {"value": 0, "fresh": False,
+                "note": "no history, default 0, treat as missing"}
     value, ts = row
-    fresh = (now - ts) <= d.max_age or (now - ts) <= FRESH_LIMIT
-    return {"value": value, "fresh": bool(fresh), "event_ts": ts.isoformat()}
+    fresh = (now - ts) <= d.max_age
+    return {"value": value, "fresh": bool(fresh),
+            "status": "ok" if fresh else "stale",
+            "event_ts": ts.isoformat()}
+
+
+def skew_audit(online, offline, entity, as_of):
+    """Compare the served value with the training value for one moment.
+
+    Returns True when both stores agree for this entity at as_of, which
+    is the weekly audit the production checklist asks for, in miniature.
+    """
+    row = online.get(FEATURE, entity)
+    pit = offline.point_in_time(FEATURE, entity, as_of)
+    if row is None or pit is None:
+        return row is None and pit is None
+    return row[0] == pit[0]
 
 
 def main():
     reg = Registry()
     reg.register(FeatureDef(
-        name="watch_sec_7d", version=1, entity="user_id", dtype="int",
+        name=FEATURE, version=1, entity="user_id", dtype="int",
         description="Seconds watched in the last 7 days, rolling window.",
+        owner="Marta Keller, recommendations platform",
         max_age=FRESH_LIMIT))
     online, offline = OnlineStore(), OfflineLog()
     job = StreamingJob(online, offline)
     t0 = datetime(2026, 11, 20, 12, 0, 0)
-    job.on_event(PlayEvent("u1", "filmA", t0, 1200))
-    job.on_event(PlayEvent("u1", "filmB", t0 + timedelta(days=2), 1800))
-    job.on_event(PlayEvent("u1", "filmC", t0 + timedelta(days=8), 600))
+    job.on_event(PlayEvent("e1", "u1", "filmA", t0, 1200))
+    job.on_event(PlayEvent("e2", "u1", "filmB", t0 + timedelta(days=2), 1800))
+    # The event log redelivers e2. The duplicate must change nothing.
+    job.on_event(PlayEvent("e2", "u1", "filmB", t0 + timedelta(days=2), 1800))
+    job.on_event(PlayEvent("e3", "u1", "filmC", t0 + timedelta(days=8), 600))
     # After day 8, the day 0 event falls out of the 7 day window.
     got = serve(reg, online, "u1", t0 + timedelta(days=8, minutes=5))
     print("served:", got)
     assert got["value"] == 2400, got  # 1800 + 600, day 0 expired
+    assert got["fresh"] is True and got["status"] == "ok", got
+    # Twenty minutes after the last event, the same value is stale.
+    stale = serve(reg, online, "u1", t0 + timedelta(days=8, minutes=20))
+    print("served 20 minutes later:", stale)
+    assert stale["value"] == 2400 and stale["fresh"] is False, stale
+    assert stale["status"] == "stale", stale
     # Point in time: as of day 3, training must see 3000, not 2400.
-    pit = offline.point_in_time("watch_sec_7d", "u1", t0 + timedelta(days=3))
+    pit = offline.point_in_time(FEATURE, "u1", t0 + timedelta(days=3))
     print("point in time at day 3:", pit)
     assert pit[0] == 3000, pit
-    print("OK: window, freshness and point in time join all correct")
+    # A deleted play leaves the feature: u2 watches 900, then deletes it.
+    job.on_event(PlayEvent("e4", "u2", "filmA", t0, 900))
+    job.on_event(PlayEvent("e5", "u2", "filmA", t0 + timedelta(hours=1),
+                           0, deleted=True))
+    got_u2 = serve(reg, online, "u2", t0 + timedelta(hours=1, minutes=5))
+    print("served u2 after delete:", got_u2)
+    assert got_u2["value"] == 0, got_u2
+    # The two stores agree for u1 at the day 8 moment: no skew.
+    assert skew_audit(online, offline, "u1", t0 + timedelta(days=8))
+    print("offline rows:", len(offline.rows))  # 3 for u1, 2 for u2
+    assert len(offline.rows) == 5
+    print("OK: window, dedup, delete, freshness, point in time and "
+          "skew audit all correct")
 
 
 if __name__ == "__main__":
