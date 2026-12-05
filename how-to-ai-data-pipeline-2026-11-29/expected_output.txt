@@ -1,0 +1,20 @@
+[
+ {
+  "step": "ingest",
+  "detail": "5 records"
+ },
+ {
+  "step": "quality_gate",
+  "detail": "3 record issues (duplicate 1, missing_source 1, too_short 1), dup_rate 0.20, dataset flags: 1"
+ },
+ {
+  "step": "publish",
+  "detail": "2 clean records, fingerprint acefd6cf8ef0dad9"
+ }
+]
+issues: [('3', 'too_short'), ('4', 'duplicate'), ('5', 'missing_source')]
+flags: ['dup_rate 0.20 over limit 0.05']
+clean: ['1', '2']
+rejected: ['3', '4', '5']
+fingerprint: acefd6cf8ef0dad9
+All checks passed.
