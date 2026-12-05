@@ -1,0 +1,18 @@
+Indexed 6 documents as 6 chunks
+Embedder: vocab-embedder (local stand-in, fitted on the corpus); chunk size 800, overlap 120, top k 4
+
+Question: How do I reset SSO for my team?
+Retrieved:
+  0.438  sso-reset.md  To reset SSO for your team, an admin opens Settings, then Se...
+  0.134  password-reset.md  A member who forgot a password chooses Forgot password on th...
+  0.000  billing-invoices.md  Owners and billing admins can download invoices from Setting...
+  0.000  api-rate-limits.md  The API allows 600 requests per minute per workspace, counte...
+Answer: To reset SSO for your team, an admin opens Settings, then Security, then Single sign-on, and chooses Reset configuration. The reset generates a new metadata URL and a new certificate. [sso-reset.md]
+
+Question: How do I book a meeting room in the office?
+Answer: I do not know. No help article covers this question, so please contact support.
+
+Evaluation set: 8 questions (6 covered, 2 out of scope)
+Retrieval hit rate: 6/6 = 100.0 percent
+Refusal quality: 2/2 out-of-scope questions refused honestly
+EVAL VERDICT: PASS
