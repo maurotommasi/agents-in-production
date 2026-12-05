@@ -2,7 +2,7 @@
 
 Scales on queue depth (waiting requests per pod) and p95 latency, not CPU,
 because a GPU pod running continuous batching can be saturated while CPU
-stays low. Includes a warm minimum, a scale up cooldown step and a slower
+stays low. Includes a warm minimum, a capped scale up step and a slower
 scale down, matching the pattern in the Amazon EKS HPA and KEDA guide.
 
 Run: python3 inference_autoscaler.py
