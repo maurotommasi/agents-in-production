@@ -1,0 +1,44 @@
+$ python3 gateway.py
+AI gateway listening on http://127.0.0.1:8080 (log: gateway_requests.jsonl)
+
+$ curl -s http://127.0.0.1:8080/health
+{"status": "ok"}
+
+$ curl -s -X POST localhost:8080/v1/chat -H 'X-API-Key: demo-key' \
+    -H 'Content-Type: application/json' \
+    -d '{"team":"support","task":"support_reply","customer_id":"c1",
+         "prompt":"Where is my invoice?"}'
+{"answer": "[frontier] answer to: Where is my invoice?", "model": "frontier",
+ "provider": "frontier", "tokens_in": 5, "tokens_out": 10,
+ "cost_usd": 0.000175, "latency_ms": 94, "fallback": false, "cache_hit": false}
+
+$ curl -s -X POST localhost:8080/v1/chat -H 'X-API-Key: demo-key' \
+    -H 'Content-Type: application/json' \
+    -d '{"team":"support","task":"doc_extract","customer_id":"c1",
+         "prompt":"Extract the total from invoice 42"}'
+{"answer": "[standard] answer to: Extract the total from invoice 42",
+ "model": "standard", "provider": "standard", "tokens_in": 8,
+ "tokens_out": 13, "cost_usd": 4.7e-05, "latency_ms": 61,
+ "fallback": false, "cache_hit": false}
+
+$ (the same doc_extract call a second time)
+{"answer": "[standard] answer to: Extract the total from invoice 42",
+ "model": "standard", "provider": "standard", "tokens_in": 8,
+ "tokens_out": 13, "cost_usd": 4.7e-05, "latency_ms": 61,
+ "fallback": false, "cache_hit": true}
+
+$ curl -s -X POST localhost:8080/v1/chat -H 'X-API-Key: demo-key' \
+    -H 'Content-Type: application/json' \
+    -d '{"team":"support","task":"support_reply","customer_id":"c1",
+         "prompt":"My SSN is 123-45-6789"}'
+{"error": "prompt matches a blocked data pattern"}
+
+$ curl -s localhost:8080/stats -H 'X-API-Key: demo-key'
+{"requests_logged": 4, "total_cost_usd": 0.0002, "cache_hits": 1,
+ "cache_misses": 1,
+ "team_spend": {"support": 0.0002, "product": 0.0, "risk": 0.0,
+                "internal": 0.0}}
+
+Latency values vary from run to run. Token counts, models, cache flags
+and costs are exact: they follow from the price table and the rough
+token rule of one token per four characters.
