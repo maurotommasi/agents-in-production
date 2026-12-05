@@ -1,0 +1,15 @@
+judge calibration: Cohen's kappa 0.78 on 20 double scored cases (PASS, bar 0.70)
+release baseline on eval set v1.2.0: 12 cases
+  accuracy          58.3%
+  groundedness      25.0%
+  hallucination     33.3%
+  median latency    4.5 s
+release candidate on eval set v1.2.0: 12 cases
+  accuracy          100.0%
+  groundedness      91.7%
+  hallucination     0.0%
+  median latency    2.7 s
+candidate failures by case:
+  a4 (adversarial): accuracy 5/5, grounded 0/5, hallucinated False
+GATE: PASS, candidate clears every bar and does not regress
+results stored: /tmp/eval-results-9bc44qmi/results.jsonl (24 rows)
