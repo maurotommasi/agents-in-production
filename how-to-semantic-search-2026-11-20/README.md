@@ -48,7 +48,7 @@ text-embedding-3-small).
 | GET | /health | Status, embedder, store, chunk count |
 | POST | /documents | Index or re-index one document |
 | POST | /documents/bulk | Index up to 1000 documents |
-| POST | /search | Search: query, top_k, metadata filters |
+| POST | /search | Search: query, top_k, metadata filters, hybrid re-rank |
 | DELETE | /documents/{id} | Remove a document and its chunks |
 | GET | /stats | Chunk count and embedder |
 

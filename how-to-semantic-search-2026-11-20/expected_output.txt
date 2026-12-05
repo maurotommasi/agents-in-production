@@ -1,0 +1,25 @@
+health: {'status': 'ok', 'embedder': 'hashing-384', 'store': 'memory', 'chunks': 0}
+indexed refunds-policy: 1 chunk(s)
+indexed password-reset: 1 chunk(s)
+indexed invoice-download: 1 chunk(s)
+indexed api-rate-limits: 1 chunk(s)
+indexed data-export: 1 chunk(s)
+
+query: 'refund request within 30 days of purchase'  (0.37 ms)
+  0.447  refunds-policy  Refunds policy
+  0.125  data-export  Export your data
+  0.093  password-reset  Reset your password
+
+query: 'forgot password, reset link by email'  (0.34 ms)
+  0.528  password-reset  Reset your password
+  0.017  data-export  Export your data
+  -0.072  invoice-download  Download an invoice
+
+query: 'download invoice as PDF'  (0.22 ms)
+  0.305  invoice-download  Download an invoice
+  0.000  refunds-policy  Refunds policy
+
+query: 'API requests per minute limit'  (0.27 ms)
+  0.599  api-rate-limits  API rate limits
+  0.000  refunds-policy  Refunds policy
+  0.000  password-reset  Reset your password

@@ -11,6 +11,7 @@ Production shape: the app is stateless. All state lives in the
 store (PostgreSQL + pgvector), so you can run many replicas behind
 a load balancer and scale ingestion and search independently.
 """
+import re
 import time
 import uuid
 
@@ -70,11 +71,40 @@ def remove_document(document_id: str) -> dict:
     return {"document_id": document_id, "chunks_removed": removed}
 
 
+TOKEN_RE = re.compile(r"[a-z0-9]+")
+# Hybrid re-rank weight: the largest score a chunk can gain from exact
+# word matches. Small on purpose, so exact strings can break a tie
+# between two chunks of similar meaning but cannot outrank a chunk
+# that clearly means the right thing.
+HYBRID_BOOST = 0.10
+
+
+def _hybrid_boost(query: str, chunk) -> float:
+    """Fraction of the distinct query words that also appear in the
+    chunk title or text, scaled by HYBRID_BOOST."""
+    query_terms = set(TOKEN_RE.findall(query.lower()))
+    if not query_terms:
+        return 0.0
+    chunk_terms = set(TOKEN_RE.findall((chunk.title + " " + chunk.text).lower()))
+    matched = len(query_terms & chunk_terms)
+    return HYBRID_BOOST * matched / len(query_terms)
+
+
 @app.post("/search", response_model=SearchOut)
 def search(payload: SearchIn) -> SearchOut:
     started = time.perf_counter()
     query_vector = embedder.embed([payload.query])[0]
-    results = store.search(query_vector, payload.top_k, payload.filters)
+    # Ask the store for a wider pool than top_k, then re-rank it with
+    # the hybrid boost and keep the best top_k. Re-ranking only the
+    # first top_k results could never promote a chunk ranked just
+    # below the cut, which is exactly where exact matches hide.
+    pool_size = min(max(payload.top_k * 4, payload.top_k), 50)
+    pool = store.search(query_vector, pool_size, payload.filters)
+    results = sorted(
+        ((chunk, score + _hybrid_boost(payload.query, chunk)) for chunk, score in pool),
+        key=lambda pair: pair[1],
+        reverse=True,
+    )[: payload.top_k]
     hits = [
         SearchHit(
             document_id=chunk.document_id,
