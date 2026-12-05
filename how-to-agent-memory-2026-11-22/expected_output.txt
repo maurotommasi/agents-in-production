@@ -1,0 +1,8 @@
+write results: added added_superseding added added refused_secret
+consolidated from working memory: 1
+retrieval used 47 tokens, top hits:
+  [semantic] User relocated to Los Angeles, Maltman Avenue area
+  [procedural] Never use the em dash character in LinkedIn posts
+  [episodic] User shipped the GreenGo Stripe dashboard work on Nov 21
+stats after reload: {'working': 0, 'audit_events': 8, 'episodic': 2, 'semantic': 1, 'procedural': 1, 'superseded': 1}
+ALL CHECKS PASSED

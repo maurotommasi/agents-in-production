@@ -86,7 +86,9 @@ class MemorySystem:
         if not text:
             return None, "refused_empty"
         if looks_secret(text):
-            self._log("refused_secret", "", text[:40])
+            # Never log any part of the refused text: the audit log must not
+            # become a second place where the secret is stored.
+            self._log("refused_secret", "", "refused at write gate, text not stored")
             return None, "refused_secret"
         if layer == "working":
             self.working.append({"kind": kind, "text": text, "ts": now})
@@ -139,7 +141,13 @@ class MemorySystem:
         return picked, used
 
     def consolidate(self, now=None, min_importance=0.7):
-        """Promote repeated or important working notes into episodic memory."""
+        """Promote repeated working notes into episodic memory.
+
+        A working note is promoted when the same text appears at least twice
+        in the session. min_importance is the importance score the promoted
+        item is stored with, not a threshold: working notes carry no
+        importance score of their own, so repetition is the only signal.
+        """
         now = time.time() if now is None else now
         promoted = 0
         counts = {}
