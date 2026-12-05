@@ -1,0 +1,18 @@
+users_control: 995
+users_treatment: 1005
+events_logged: 2000
+control_rate: 0.4482
+treatment_rate: 0.4836
+lift_points: 3.53
+z: 1.58
+control_error_rate: 0.004
+treatment_error_rate: 0.008
+guardrail_ok: True
+enough_sample: True
+cost_per_resolution_control_cents: 3.57
+cost_per_resolution_treatment_cents: 3.93
+p95_latency_control_ms: 909
+p95_latency_treatment_ms: 969
+required_per_arm_at_observed_rates: 3121
+decision: keep running
+all checks passed
