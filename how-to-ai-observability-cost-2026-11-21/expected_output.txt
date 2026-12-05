@@ -1,0 +1,71 @@
+Events recorded: 8
+Total cost USD: 0.0736
+Error rate: 12.50%
+p95 latency ms: 3400
+
+By model:
+{
+  "gpt-5-mini": {
+    "calls": 3,
+    "tokens": 4600,
+    "cost": 0.00189,
+    "errors": 0,
+    "avg_latency_ms": 836.7
+  },
+  "claude-sonnet": {
+    "calls": 2,
+    "tokens": 7300,
+    "cost": 0.0459,
+    "errors": 0,
+    "avg_latency_ms": 2200.0
+  },
+  "claude-haiku": {
+    "calls": 1,
+    "tokens": 1300,
+    "cost": 0.0029,
+    "errors": 0,
+    "avg_latency_ms": 640.0
+  },
+  "gpt-5": {
+    "calls": 1,
+    "tokens": 5500,
+    "cost": 0.02,
+    "errors": 1,
+    "avg_latency_ms": 3400.0
+  },
+  "gemini-flash": {
+    "calls": 1,
+    "tokens": 3800,
+    "cost": 0.0029,
+    "errors": 0,
+    "avg_latency_ms": 1250.0
+  }
+}
+By feature:
+{
+  "receipt_extract": {
+    "calls": 3,
+    "tokens": 4600,
+    "cost": 0.00189,
+    "errors": 0,
+    "avg_latency_ms": 836.7
+  },
+  "support_chat": {
+    "calls": 3,
+    "tokens": 8600,
+    "cost": 0.0488,
+    "errors": 0,
+    "avg_latency_ms": 1680.0
+  },
+  "doc_summary": {
+    "calls": 2,
+    "tokens": 9300,
+    "cost": 0.0229,
+    "errors": 1,
+    "avg_latency_ms": 2325.0
+  }
+}
+Budget alerts (monthly limits in USD):
+  receipt_extract: spent $0.0019 of $0.01 (18.9 percent) level=ok
+  support_chat: spent $0.0488 of $0.05 (97.6 percent) level=warn
+  doc_summary: spent $0.0229 of $0.02 (114.5 percent) level=over

@@ -1,7 +1,9 @@
 """Production AI observability and cost tracking, standard library only.
-Collects one telemetry event per LLM call, prices it from a table,
-aggregates by model, feature and user, and checks budget alerts.
+Collects one telemetry event per LLM call, prices it at write time from a
+versioned price table, aggregates by model, feature and user, and checks
+budget alerts.
 """
+import math
 from dataclasses import dataclass, field
 from collections import defaultdict
 
@@ -15,6 +17,11 @@ PRICES = {
     "local-small": (0.0, 0.0),
 }
 
+# Bump this whenever PRICES changes. Every recorded event is stamped with
+# the version that priced it, so a price change never rewrites history:
+# old events keep the cost they were given on the day they were recorded.
+PRICE_TABLE_VERSION = "2026-11-21.1"
+
 @dataclass
 class TelemetryEvent:
     request_id: str
@@ -27,12 +34,17 @@ class TelemetryEvent:
     latency_ms: int
     status: str = "ok"
     cached: bool = False
+    # Filled in by Collector.record at write time, never by the caller.
+    priced_cost_usd: float = 0.0
+    price_table_version: str = ""
 
     @property
     def total_tokens(self):
         return self.input_tokens + self.output_tokens
 
 def cost_usd(event):
+    """The pure pricing function: tokens in, dollars out, from PRICES.
+    Collector.record calls this once per event, at write time."""
     if event.model not in PRICES:
         raise ValueError(f"unknown model {event.model}")
     if event.cached:
@@ -49,12 +61,16 @@ class Collector:
             raise ValueError("token counts cannot be negative")
         if event.latency_ms < 0:
             raise ValueError("latency cannot be negative")
-        cost_usd(event)
+        # Price at write time and stamp the event with its cost and the
+        # price table version. Totals and rollups read the stored cost,
+        # so editing PRICES later cannot change what a past event cost.
+        event.priced_cost_usd = round(cost_usd(event), 6)
+        event.price_table_version = PRICE_TABLE_VERSION
         self.events.append(event)
         return event
 
     def total_cost(self):
-        return round(sum(cost_usd(e) for e in self.events), 6)
+        return round(sum(e.priced_cost_usd for e in self.events), 6)
 
     def aggregate(self, key):
         groups = defaultdict(lambda: {"calls": 0, "tokens": 0, "cost": 0.0, "errors": 0, "latency": 0})
@@ -63,7 +79,7 @@ class Collector:
             g = groups[name]
             g["calls"] += 1
             g["tokens"] += e.total_tokens
-            g["cost"] = round(g["cost"] + cost_usd(e), 6)
+            g["cost"] = round(g["cost"] + e.priced_cost_usd, 6)
             g["latency"] += e.latency_ms
             if e.status != "ok":
                 g["errors"] += 1
@@ -82,12 +98,16 @@ class Collector:
         if not self.events:
             return 0
         values = sorted(e.latency_ms for e in self.events)
-        idx = max(0, int(0.95 * len(values)) - 1)
+        # Nearest rank: the smallest value that at least 95 percent of
+        # calls beat or match. With 8 calls that is the 8th value.
+        idx = math.ceil(0.95 * len(values)) - 1
         return values[idx]
 
 def check_budgets(collector, budgets):
     """budgets: dict of feature name to monthly USD limit.
-    Returns a list of alert dicts for features at or over 80 percent."""
+    Returns one alert dict per feature in budgets, with level "ok" below
+    80 percent of the limit, "warn" at 80 percent or more, and "over" at
+    100 percent or more."""
     alerts = []
     by_feature = collector.aggregate("feature")
     for feature, limit in budgets.items():
