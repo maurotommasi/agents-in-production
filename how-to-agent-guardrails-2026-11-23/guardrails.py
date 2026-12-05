@@ -6,7 +6,7 @@ import hashlib, json, re, time
 from dataclasses import dataclass
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-CARD = re.compile(r"\b(?:\d[ -]?){13,16}\b")
+CARD = re.compile(r"(?<![\d-])(?:\d[ -]?){13,}(?!\d)")
 
 @dataclass
 class Decision:
