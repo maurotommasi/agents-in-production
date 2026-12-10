@@ -1,0 +1,41 @@
+=== Document intelligence pipeline demo ===
+schema=invoice-v3 model=doc-extract-sim-2.1 prompt=invoice-extract-v7 ocr=ocr-sim-1.4
+review threshold: fields under 0.85 confidence go to a human
+
+--- doc-001 (invoice-acme.pdf) ---
+status: AUTO_ACCEPTED
+document sha256 (first 16): cd11537f59bf2f21
+  vendor: 'Acme Cloud Ltd' confidence 0.98 (page 1 bbox (240, 80, 420, 102))
+  invoice_number: 'INV-2041' confidence 0.98 (page 1 bbox (240, 120, 420, 142))
+  invoice_date: '2026-11-30' confidence 0.98 (page 1 bbox (240, 160, 420, 182))
+  currency: 'USD' confidence 0.99 (page 1 bbox (240, 200, 420, 222))
+  total: 2400.0 confidence 0.97 (page 1 bbox (240, 300, 420, 322))
+  tax_id: 'US123456' confidence 0.96 (page 1 bbox (240, 240, 420, 262))
+
+--- doc-002 (invoice-scan.png) ---
+status: CORRECTED_AND_ACCEPTED
+document sha256 (first 16): 24bbadd987de065e
+  vendor: 'Harbor Lane Logistics' confidence 1.00 (page 1 bbox (240, 80, 420, 102))
+  invoice_number: 'INV-778' confidence 0.94 (page 1 bbox (240, 120, 420, 142))
+  invoice_date: '2026-12-01' confidence 0.93 (page 1 bbox (240, 160, 420, 182))
+  currency: 'USD' confidence 0.95 (page 1 bbox (240, 200, 420, 222))
+  total: 1200.0 confidence 1.00 (page 1 bbox (240, 300, 420, 322))
+
+--- doc-003 (notes.exe) ---
+status: REJECTED
+reason: unsupported format exe
+
+--- Review queue and evaluation set ---
+review queue after corrections: 0 items waiting
+labelled eval examples captured: 2
+  eval: doc doc-002 field vendor: predicted 'Harbor Lane Logistcs' -> corrected 'Harbor Lane Logistics'
+  eval: doc doc-002 field total: predicted None -> corrected 1200.0
+
+--- Audit trail ---
+total audit events: 14
+  doc-001: 5 events
+  doc-002: 8 events
+  doc-003: 1 events
+
+outcomes: 1 auto accepted, 1 corrected and accepted, 1 rejected at ingestion
+Demo finished: ingestion, OCR order, schema validation, confidence routing, review and audit all behaved.
