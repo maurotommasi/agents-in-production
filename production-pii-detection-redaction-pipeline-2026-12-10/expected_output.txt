@@ -1,0 +1,44 @@
+=== PII detection and redaction pipeline demo ===
+policy=policy-v4 detector=ensemble-sim-1.3 vault retention=7 days
+thresholds: ADDRESS 0.75, CARD 0.90, EMAIL 0.80, PERSON 0.75, PHONE 0.80, SSN 0.90
+tests: luhn, masking checks passed
+
+--- Streaming mode, tenant-a (chat messages) ---
+msg-1: status OK, spans 4
+  clean: Hi, I am PERSON_0001, email user0001@token.invalid, phone ***-***-0132, I live at ***.
+msg-2: status BLOCKED, spans 2
+  clean: None
+msg-3: status OK, spans 0
+  clean: Order 1234 5678 9012 was delivered late, no card was charged.
+
+--- Batch mode, tenant-b (backfill records) ---
+rec-1: status OK, spans 3
+  clean: Contact *** at h_b51b6efbd09cd7db or h_fc1fa8d602220c46 about the refund.
+rec-2: status BLOCKED, spans 2
+  clean: None
+
+--- Vault: detokenization is privileged and logged ---
+email token for tenant-a: user0001@token.invalid
+detokenize by support-lead, same tenant, day 1: value returned
+detokenize by tenant-b on a tenant-a token: denied
+detokenize on day 30, past 7 day retention: denied
+vault entries purged at day 30: 2
+
+--- Judge, simulated, for ambiguous spans only ---
+ambiguous card span: regex+luhn score 0.45, judge score 0.92 (context word: card)
+spans at or above threshold skip the judge. Only low scoring spans are judged.
+
+--- Evaluation, per entity type, false negatives cost 10x ---
+  CARD: tp 8 fp 2 fn 0 recall 1.00 weighted cost 2
+  EMAIL: tp 9 fp 1 fn 1 recall 0.90 weighted cost 11
+  PERSON: tp 7 fp 2 fn 3 recall 0.70 weighted cost 32
+  SSN: tp 5 fp 0 fn 0 recall 1.00 weighted cost 0
+
+--- Audit trail (types and versions only, no raw PII) ---
+total audit events: 12
+  blocked_for_external_model: 2
+  detokenize_denied: 2
+  detokenize_ok: 1
+  redacted: 7
+audit trail contains raw PII values: False
+Demo finished: ensemble detection, policy, vault, streaming, batch, evaluation and audit all behaved.
