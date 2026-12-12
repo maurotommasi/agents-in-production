@@ -1,0 +1,31 @@
+== tools/list for agent-support ==
+  math.evaluate v2.0: Evaluate a safe arithmetic string
+  notes.create v1.0: Create one note
+  notes.search v1.0: Search note titles by substring
+  work.spin v0.9: Simulated heavy job, step counted
+== calls ==
+search ok: {"ok": true, "result": {"count": 1, "matches": ["Incident review"]}}
+create denied, no write scope: {"error": "forbidden: needs scope notes:write", "ok": false}
+bad args denied: {"error": "invalid_arguments: unknown field: extra", "ok": false}
+math ok: {"ok": true, "result": {"value": 60}}
+spin stopped by sandbox: {"error": "sandbox_stop: needs 5000 steps, budget is 1000", "ok": false}
+== idempotency: a retry must not create twice ==
+create first: {"ok": true, "result": {"id": "n101", "title": "Release plan"}}
+create retry: {"deduped": true, "ok": true, "result": {"id": "n101", "title": "Release plan"}}
+  notes.create real executions: 1
+== rate limit: 4 calls per window for one caller and tool ==
+  call 1: ok=True
+  call 2: ok=True
+  call 3: ok=True
+  call 4: ok=True
+  call 5: ok=False error=rate_limited: quota for this window is used up
+== versioning: canary, promotion, kill switch ==
+canary user gets v1.1 (tags match): {"ok": true, "result": {"count": 2, "matches": [{"id": "n1", "title": "Deploy checklist"}, {"id": "n3", "title": "Incident review"}]}}
+other user stays on v1.0 (titles only): {"ok": true, "result": {"count": 0, "matches": []}}
+killed tool call: {"error": "tool_disabled: kill switch is on", "ok": false}
+== expired token ==
+call after expiry: {"error": "unauthorized: expired", "ok": false}
+== audit trail ==
+  events: 21 total, by kind: {"call_deduped": 1, "call_denied": 6, "call_ok": 9, "kill_switch_on": 1, "token_issued": 3, "version_promoted": 1}
+  audit contains token values or signing key: False
+  executions by tool version: {"math.evaluate v2.0": 1, "notes.create v1.0": 1, "notes.search v1.0": 6, "notes.search v1.1": 1}
