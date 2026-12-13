@@ -1,0 +1,35 @@
+== catalog v1.2 and semantic layer ==
+  table orders: 7 columns, stats_rows=4800, approved=True
+  table customers: 4 columns, stats_rows=600, approved=True
+  table order_items: 6 columns, stats_rows=9600, approved=True
+  table payroll: 3 columns, stats_rows=90, approved=False
+  metric revenue: SUM(amount) on orders, certified=True, owner=finance analytics
+  metric order_count: COUNT(*) on orders, certified=True, owner=finance analytics
+  metric avg_order_value: SUM(amount) / COUNT(*) on orders, certified=True, owner=finance analytics
+  metric items_sold: SUM(quantity) on order_items, certified=True, owner=operations analytics
+== questions ==
+revenue acme: {"checks": {"certified_value": 800.0, "null_rate": 0.0, "shape_ok": true, "total_matches_certified": true}, "columns": ["value"], "cost_estimate": 4800, "metric": "revenue", "ok": true, "rows": [[800.0]]}
+revenue by region acme: {"checks": {"null_rate": 0.0, "shape_ok": true}, "columns": ["region", "value"], "cost_estimate": 4800, "metric": "revenue", "ok": true, "rows": [["east", 150.0], ["west", 650.0]]}
+average order value acme: {"checks": {"certified_value": 200.0, "null_rate": 0.0, "shape_ok": true, "total_matches_certified": true}, "columns": ["value"], "cost_estimate": 4800, "metric": "avg_order_value", "ok": true, "rows": [[200.0]]}
+items sold acme: {"checks": {"certified_value": 11, "null_rate": 0.0, "shape_ok": true, "total_matches_certified": true}, "columns": ["value"], "cost_estimate": 9600, "metric": "items_sold", "ok": true, "rows": [[11]]}
+revenue by segment acme (join template): {"checks": {"fanout_rows_base": 5, "fanout_rows_joined": 5, "null_rate": 0.0, "shape_ok": true, "wrong_join_flag": false}, "columns": ["segment", "value"], "cost_estimate": 5400, "metric": "revenue", "ok": true, "rows": [["retail", 800.0]]}
+== validation rejects ==
+write attempt: {"error": "validation_failed: only SELECT statements are allowed", "ok": false}
+unapproved table: {"error": "validation_failed: table is not approved for agent queries: payroll", "ok": false}
+missing tenant filter: {"error": "validation_failed: missing tenant filter", "ok": false}
+unapproved column: {"error": "validation_failed: column is not approved: salary", "ok": false}
+no metric match: {"error": "generation_failed: no certified metric matches this question", "ok": false}
+== approval and quota ==
+high cost, human approves: {"checks": {"fanout_rows_base": 5, "fanout_rows_joined": 5, "null_rate": 0.0, "shape_ok": true, "wrong_join_flag": false}, "columns": ["region", "value"], "cost_estimate": 14400, "metric": "revenue", "ok": true, "rows": [["west", 750.0]]}
+high cost, human declines: {"error": "approval_denied: a human declined this query", "ok": false}
+over quota: {"error": "quota_exceeded: caller quota used up", "ok": false}
+== golden question set (CI style) ==
+  [PASS] What is revenue? -> [[800.0]]
+  [PASS] What is revenue by region? -> [["east", 150.0], ["west", 650.0]]
+  [PASS] What is average order value? -> [[200.0]]
+  [PASS] How many orders? -> [[4]]
+  [PASS] How many items sold? -> [[11]]
+  golden set: 5 of 5 passed
+== audit trail ==
+  agent 1 events: 86 total, by kind: {"answered": 12, "approval": 2, "generated": 11, "question": 18, "rejected": 6, "retrieved": 12, "validated": 13, "verified": 12}
+  agent 1 summary: answered=12, rejected=6, approvals=2
