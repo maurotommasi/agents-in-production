@@ -1,0 +1,25 @@
+registry versions: 2 compatible v1->v2: True breaking v1->bad: True
+breaking changes detected: 3
+  breaking: field removed: vendor
+  breaking: enum narrowed: currency
+  breaking: type changed: total number->string
+r1: outcome=accepted attempts=0
+r2: outcome=accepted attempts=0
+r3: outcome=repaired attempts=1
+r4: outcome=dlq attempts=2
+r5: outcome=repaired attempts=2
+r1 normalized id: INV-100 currency: USD
+r2 normalized total: 250.0 issue_date: 2026-12-01
+dlq size: 1 review queue: 1
+dlq record: r4 errors: ['due_date: before issue_date']
+golden g1: expected_valid=True got_valid=True PASS
+golden g2: expected_valid=True got_valid=True PASS
+golden g3: expected_valid=False got_valid=False PASS
+golden g4: expected_valid=True got_valid=True PASS
+golden g5: expected_valid=False got_valid=False PASS
+golden tests: 5/5 passed
+pipeline counters: accepted+repaired=4 dlq=1
+counter schema=invoice_extract model=model-a tenant=tenant-1 outcome=accepted: 2
+counter schema=invoice_extract model=model-a tenant=tenant-1 outcome=dlq: 1
+counter schema=invoice_extract model=model-a tenant=tenant-1 outcome=repaired: 2
+ALL TESTS PASSED
