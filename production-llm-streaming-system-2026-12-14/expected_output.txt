@@ -1,0 +1,15 @@
+sse frame seq=1 event=token text=Hello
+sse heartbeat seq=2 event=heartbeat
+backpressure capacity=4 offered=6 accepted=4 dropped=2 max_seen=4
+drained order: [0, 1, 2, 3]
+cancel: slot_in_use=0 partial='partial ans' committed=None state=cancelled
+resume from 5: status=ok seqs=[6, 7, 8]
+resume from 1 (expired, keep=5): status=expired fallback=regenerate
+partial before done: committed=None text_parts=2 tool_parts=1
+after done: committed='The answer is 42.' state=complete
+budget ok case violations: []
+budget breach case violations: ['ttft 1200ms over budget 800ms']
+fair order: ['a1', 'a2', 'b1', 'a3', 'a4', 'b2', 'a5', 'a6', 'b3']
+fair counts: a=6 b=3 b_first_half=2
+stream s3 events: ['metadata', 'token', 'token', 'token', 'heartbeat', 'done'] committed='Hello world'
+ALL TESTS PASSED
