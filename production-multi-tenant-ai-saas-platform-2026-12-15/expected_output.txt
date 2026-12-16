@@ -1,0 +1,7 @@
+onboarding: acme ns-acme idx-acme, beta ns-beta idx-beta, provisioned: True
+isolation: cross tenant read blocked: True, own read ok: True
+config: acme version 2 model-b, beta still version 1 model-a: True
+metering: retry counted once, requests=2 tokens=150 cost_cents=35: True
+quota: spiking acme blocked at quota 1000, beta still runs used=200: True
+offboarding: export has 1 document, deletion record kept, data gone: True
+ALL TESTS PASSED
