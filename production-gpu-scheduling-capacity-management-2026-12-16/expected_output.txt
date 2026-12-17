@@ -1,0 +1,12 @@
+admission: good job admitted: True, unknown GPU type rejected: True, oversize memory rejected: True
+bin packing: 2 GPU job placed on partly used node-a: True, free GPUs=12 stranded=0: True
+fragmentation: two A100 nodes leave 2 free GPUs each, stranded=4 of free=8: True
+backfill: small job runs while the large H100 job waits: True
+aging: research job waiting 30 ticks scores 40, fresh training job scores 30: True
+preemption: online job preempts the research sweep, lost steps=7 bounded by checkpoint interval 10, resume at step 40: True
+borrowing: vision runs 12 GPUs on a quota of 8, borrowing 4 idle GPUs: True
+reclamation: language takes its quota back, borrowed job returns to the queue: True
+showback: vision 16 GPU hours, 2 idle hours, cost 48 dollars, 48 dollars per completed run: True
+autoscaling: queue depth 3 with average wait 25 ticks signals ADD_NODES 2: True
+failure handling: node-a drained, both jobs rescheduled to node-b: True
+ALL TESTS PASSED
