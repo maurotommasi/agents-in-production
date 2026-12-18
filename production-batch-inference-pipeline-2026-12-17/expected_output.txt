@@ -1,0 +1,15 @@
+spec validation: version 1.1 accepted, version 9.9 rejected, unknown model rejected: True
+deduplication: 100 records in, 88 unique, 12 duplicates removed: True
+rate limit: token bucket admits 60 requests in one minute window, the 61st waits: True
+rate limit refill: after one tick the bucket refills to 60 requests: True
+cost estimate: 88 records, 17600 input tokens, 8800 output tokens, estimate 7.92 dollars: True
+dry run: sample of 5 records costs 0.45 dollars before the full run: True
+budget cap: estimate 7.92 passes a 10.00 dollar cap and fails a 5.00 dollar cap: True
+checkpoint crash: run stops after shard 2, 40 records attempted, checkpoint holds 2 shards: True
+resume: run resumes at shard 3, finishes 5 shards, 88 records attempted in total, none repeated: True
+dead letter: 82 outputs delivered, 6 sent to the dead-letter queue: True
+dead letter reasons: 2 missing label, 2 empty label, 2 score out of range: True
+idempotent delivery: a repeated run adds 0 new deliveries, delivered stays 82: True
+budget stop: a 1.00 dollar running cap stops the run before shard 2 after 20 records: True
+manifest: 100 in, 88 unique, 82 delivered, 6 dead letter, actual cost 7.92 dollars: True
+ALL TESTS PASSED
