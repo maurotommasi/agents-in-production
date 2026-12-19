@@ -1,0 +1,14 @@
+seed validation: 14 seeds in, 12 accepted, 2 rejected, 1 licence and 1 PII: True
+coverage plan: target 25 records per slice, 100 in total across 4 slices: True
+generation: 100 records generated deterministically, 25 per slice, fixed seed 42: True
+duplicate removal: 5 exact and 3 near duplicates removed, 92 records remain: True
+decontamination: 2 records matching the benchmark set removed, 90 records remain: True
+pii screening: 2 records with PII removed, 88 records remain, 0 PII left: True
+quality scoring: 5 records below the 0.60 threshold rejected, 83 records accepted: True
+human review sample: 10 accepted records sampled for review, 10 pass the threshold: True
+distribution check: final slices 21, 21, 20, 21, max deviation 0.90 points from real shares: True
+acceptance gates: all 6 gates pass for the clean version, version is approved for use: True
+gate blocking: a version with 1 contaminated record remaining is blocked: True
+version manifest: version syn-v1.0.0, lineage hash a252c5b22a55b1b2, reproducible on a repeat run: True
+manifest: 100 generated, 8 duplicates removed, 2 contaminated removed, 2 PII removed, 5 low quality rejected, 83 accepted
+ALL TESTS PASSED
