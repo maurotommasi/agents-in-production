@@ -1,0 +1,16 @@
+registry: old emb-v1 dim 384 chunk 500 and new emb-v2 dim 768 chunk 800 both valid: True
+registry guard: a write mixing model or dimension into the new index is rejected: True
+corpus: 120 documents, 40 per collection, 60 per tenant, all on the old version: True
+backfill order: high traffic documents first, 40 high tier documents lead the queue: True
+pause and resume: backfill pauses at a checkpoint of 60 documents and resumes to 120: True
+coverage: new index holds 40 per collection and 60 per tenant after the backfill: True
+shadow traffic: 20 queries copied to the new index, mean top set overlap 0.6667: True
+golden evaluation: recall at 5 rises from 0.6667 to 1.0 and MRR rises from 0.4667 to 1.0: True
+regression gate: no segment falls past the 0.02 tolerance, blocked segments []: True
+gate blocking: a version that drops the engineering segment by 0.10 is blocked: True
+cost and capacity: 60000 tokens to re-embed cost $0.006, new index 460800 bytes against old 230400 bytes: True
+cutover: traffic advances 1, 10, 50, 100 percent, one rollback at 10 percent is recorded and recovered: True
+safe deletion: deletion is blocked at 24 hours of soak and allowed at 72 hours with an audit record: True
+audit record: upgrade hash 324f280b800f7b8c, reproducible on a repeat run, 6 cutover audit entries: True
+manifest: 120 documents re-embedded, recall at 5 0.6667 to 1.0, MRR 0.4667 to 1.0, cost $0.006, new index 460800 bytes
+ALL TESTS PASSED
