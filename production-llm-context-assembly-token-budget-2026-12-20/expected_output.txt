@@ -1,0 +1,33 @@
+== Source inventory ==
+source=doc-billing kind=retrieved owner=billing-team freshness=recent trust=verified tokens=34
+source=doc-billing-copy kind=retrieved owner=billing-team freshness=recent trust=verified tokens=34
+source=doc-old-promo kind=retrieved owner=marketing freshness=recent trust=untrusted tokens=38
+source=doc-refunds kind=retrieved owner=billing-team freshness=recent trust=verified tokens=34
+source=hist-1 kind=history owner=support freshness=recent trust=user tokens=36
+source=prof-1 kind=profile owner=crm freshness=recent trust=verified tokens=21
+source=req-1 kind=request owner=end-user freshness=live trust=user tokens=9
+source=safety-1 kind=safety owner=trust-and-safety freshness=static trust=system tokens=17
+source=sys-core kind=system owner=platform freshness=static trust=system tokens=20
+source=tool-1 kind=tool owner=billing-api freshness=live trust=verified tokens=22
+budget tenant=acme mode=interactive window=260 reserved_output=60 input_budget=200
+status=assembled
+total_input_tokens=200
+cached_prefix_tokens=47
+cache_prefix_hash=a22924b1a84afc47
+cost_usd=0.000473
+block source=sys-core action=kept tokens=20 share=0.1
+block source=safety-1 action=kept tokens=17 share=0.085
+block source=req-1 action=kept tokens=9 share=0.045
+block source=doc-billing action=kept tokens=34 share=0.17
+block source=tool-1 action=kept tokens=22 share=0.11
+block source=doc-refunds action=kept tokens=34 share=0.17
+block source=hist-1 action=summarized tokens=14 share=0.07
+block source=prof-1 action=kept tokens=21 share=0.105
+block source=doc-old-promo action=truncated tokens=29 share=0.145
+dropped source=doc-billing-copy reason=duplicate of doc-billing
+summarized source=hist-1 tokens 36 -> 14
+repeat_cache_prefix_hash=a22924b1a84afc47
+batch_status=assembled batch_tokens=231 batch_cost_usd=0.000566
+tiny_status=refused
+tiny_reason=protected blocks need 46 tokens, input budget is 30
+ALL TESTS PASSED
