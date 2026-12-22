@@ -1,0 +1,21 @@
+Raw interactions captured: 120
+Signal rating: Can prove preference for this output. Cannot prove correctness alone.
+Signal edit: Can prove the output needed change and shows the fix. Strong training signal.
+Signal retry: Can prove the first answer missed the need. Cannot prove why by itself.
+Signal escalation: Can prove the case exceeded self-serve handling. High value, review first.
+Signal abandonment: Can prove friction or failure to finish. Weak alone, useful in aggregate.
+Signal task_success: Can prove the downstream task finished. Strongest outcome signal.
+After consent, privacy and retention: 109 kept, dropped {'retention_expired': 1, 'deletion_request': 6, 'tenant_opt_out': 4}, PII redacted 2
+Sampled for labelling: 40 (failures in sample: 23)
+Labelling: agreement 0.825, splits adjudicated 7
+Curated dataset: 35 examples, near-duplicates removed 3, leakage blocked 1
+Segment counts: {'accessibility': 5, 'account': 5, 'billing': 4, 'code': 10, 'howto': 6, 'legal': 5}
+Dataset version: flywheel-v1-a40fc65d3a7db51e
+Routing: evaluation 12, prompt candidates 5, fine-tuning candidates 3, held 15
+Acceptance gates: {'evaluation': True, 'prompt_change': True, 'fine_tuning': True}
+Held-out task success: before 24/30, after 27/30
+Held-out cost: before $0.600, after $0.570
+Gain by signal source: {'edit': 2, 'escalation': 1, 'rating': 0, 'retry': 0}
+Loop 1 decision: CONTINUE
+Loop 2 decision: STOP: unreviewed model output share too high
+ALL TESTS PASSED
