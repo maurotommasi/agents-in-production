@@ -1,0 +1,44 @@
+Workload model: planned peak 18.0 requests/sec (observed 12.0 x headroom 1.5)
+Segment chat: 8.1 req/sec, input 155520 tok/min, output 87480 tok/min, task: answer one support question
+Segment rag: 5.4 req/sec, input 777600 tok/min, output 84240 tok/min, task: answer with retrieved context
+Segment summarise: 2.7 req/sec, input 583200 tok/min, output 68040 tok/min, task: summarise one document
+Segment code: 1.8 req/sec, input 118800 tok/min, output 69120 tok/min, task: draft one code change
+Total token demand at planned peak: input 1635120 tok/min, output 308880 tok/min
+Generated requests: 480, mix {'chat': 216, 'code': 48, 'rag': 144, 'summarise': 72}, average prompt 1515.4 tokens, average output 285.9 tokens
+At planned peak concurrency 72: TTFT p50 196.2 ms, p95 211.9 ms, p99 211.9 ms
+At planned peak concurrency 72: ITL p50 22.0 ms, p95 23.1 ms, end-to-end p50 5486.9 ms, p95 14373.1 ms
+At planned peak concurrency 72: errors 0, timeouts 0, error rate 0.0, output throughput 2287.2 tok/sec
+Spike test: low load error rate 0.0, burst at concurrency 160 error rate 0.1437, burst TTFT p95 1180.7 ms
+Soak test: 6 slices at concurrency 72, first slice TTFT p95 211.9 ms, last slice 211.9 ms, drift 0.0 ms
+Breakpoint scan: concurrency 16, TTFT p95 194.4 ms, error rate 0.0
+Breakpoint scan: concurrency 32, TTFT p95 194.4 ms, error rate 0.0
+Breakpoint scan: concurrency 48, TTFT p95 194.4 ms, error rate 0.0
+Breakpoint scan: concurrency 64, TTFT p95 194.4 ms, error rate 0.0
+Breakpoint scan: concurrency 80, TTFT p95 241.1 ms, error rate 0.0
+Breakpoint scan: concurrency 96, TTFT p95 299.4 ms, error rate 0.0
+Breakpoint scan: concurrency 112, TTFT p95 519.7 ms, error rate 0.0
+Breakpoint scan: concurrency 128, TTFT p95 740.0 ms, error rate 0.0
+Breakpoint scan: concurrency 144, TTFT p95 960.3 ms, error rate 0.0
+Breakpoint scan: concurrency 160, TTFT p95 1180.7 ms, error rate 0.1437
+Breakpoint scan: concurrency 192, TTFT p95 1621.3 ms, error rate 0.2
+Breakpoint scan: concurrency 224, TTFT p95 2061.9 ms, error rate 0.2313
+Breakpoint: concurrency 160, safe operating concurrency 144
+Capacity model: planned 1080 req/min against quota 1200 req/min (ok: True), demand 1944000 tok/min against quota 900000 tok/min (ok: False)
+Capacity model: decode demand 5148.0 tok/sec, GPUs needed 3, GPU cost $7.20 per hour, binding limit: provider token quota
+Cost at planned peak: attempts 480, succeeded 480, total $4.241, cost per successful task $0.0088, wasted tokens 0
+Failure injection rate_limit: completed 360, errors 120, timeouts 0, error rate 0.25, TTFT p95 211.9 ms
+Failure injection slow_tool: completed 480, errors 0, timeouts 0, error rate 0.0, TTFT p95 1404.0 ms
+Failure injection dropped_stream: completed 426, errors 54, timeouts 0, error rate 0.1125, TTFT p95 211.9 ms
+Gate PASS: p95 time to first token at planned peak under 800 ms
+Gate PASS: p95 inter-token latency at planned peak under 40 ms
+Gate PASS: Error rate at planned peak under 1 percent
+Gate PASS: Breakpoint at least 1.5 times planned peak concurrency
+Gate PASS: Soak drift in p95 time to first token under 150 ms
+Gate FAIL: Spike burst error rate under 10 percent
+Gate PASS: Rate-limit injection still completes at least 70 percent of tasks
+Gate PASS: Cost per successful task at planned peak under $0.05
+Gate PASS: GPU plan covers planned peak decode demand
+Capacity record: peak_ttft_p95=211.9|safe=144|breakpoint=160|cost=0.0088|gates=8/9
+Capacity record signature: cap-83059465edf1b0ef, gates passed 8/9
+Launch verdict: NOT READY
+ALL TESTS PASSED
