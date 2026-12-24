@@ -1,0 +1,62 @@
+MULTI-REGION FAILOVER AND DISASTER RECOVERY SIMULATOR
+Regions: eu-west (EU, 40.0 req/sec), us-east (US, 40.0 req/sec), eu-central (EU, 25.0 req/sec)
+Stated targets: RTO 15 minutes, RPO 60 seconds
+
+1. HEALTH SIGNALS AND FAILURE DETECTION
+  healthy: score 98.8
+  degraded: score 23.0
+  dead: score 0.0
+  Timeline healthy, healthy, degraded, dead, dead, dead: failover triggers at minute 5
+  Single bad minute alone triggers failover: False
+
+2. PARITY CHECK BEFORE TRAFFIC MOVES
+  Target with matching versions: parity ok True, mismatches []
+  Target with stale prompt: parity ok False, mismatches ['prompt']
+  Rule: a parity failure blocks the shift or forces degraded mode. It never shifts silently.
+
+3. STAGED TRAFFIC SHIFT AND LOAD SHEDDING
+  Step 5 percent: 2.7 req/sec moved to us-east
+  Step 50 percent: 27.0 req/sec moved to us-east
+  Step 100 percent: 54.0 req/sec moved to us-east
+  Demand 54.0 req/sec, surviving capacity 40.0 req/sec: kept 40.0, shed 14.0
+  Shed work is batch first. Interactive work is protected. No tenant passes 40 percent of capacity.
+
+4. CONTINUITY: WHAT IS REPLICATED, REBUILT OR ALLOWED STALE
+  sessions: replicated live, lag 0 sec. No visible effect. The conversation continues.
+  response cache: replicated live, lag 0 sec. No visible effect. Known answers stay fast.
+  semantic cache: rebuilt in target, lag 900 sec. First answers are slower until the cache warms.
+  vector index: snapshot plus delta, lag 45 sec. Search may miss documents added in the last 45 seconds.
+  feature data: allowed stale 300s, lag 300 sec. Ranking uses features up to 5 minutes old.
+  Worst loss window for committed writes (vector index delta): 45 sec vs RPO 60 sec
+
+5. RESIDENCY GUARD
+  EU tenant to us-east allowed: False
+  EU tenant to eu-central allowed: True
+  US tenant to us-east allowed: True
+  Rule: EU traffic fails over inside the EU or degrades. It never lands in the US during an outage.
+
+6. DEGRADED MODE
+  Score 98.8: full
+  Score 0.0: degraded: smaller model, shorter context, cached answers, read-only tools, banner shown
+
+7. CHAOS AND GAME DAY TEST
+  Region kill detected at minute 5, key expiry handled True, quota fill handled True
+  Chaos test passed: True (pass rule: detection within 5 minutes of the third bad minute window)
+
+8. RECOVERY RECORD AND FAILBACK
+  detection_min: 5
+  decision_min: 2
+  shift_min: 5
+  rto_used_min: 12
+  rto_target_min: 15
+  rto_met: True
+  rpo_used_sec: 45
+  rpo_target_sec: 60
+  rpo_met: True
+  writes_replayed: 1277
+  conflicts: 3
+  extra_cost_usd: 12.8
+  Failback: replay writes, check conflicts, return traffic in the same staged steps, keep the record.
+  Record signature: fo-1abed129c44cd434
+
+ALL TESTS PASSED
