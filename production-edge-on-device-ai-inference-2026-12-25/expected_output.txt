@@ -1,0 +1,39 @@
+EDGE AND ON-DEVICE AI INFERENCE: DEMO RUN
+Evaluation set: 200 fixed items, fp32 baseline 92.0 pct
+Variant fp32: 48.4 MB, accuracy 92.0 pct, drop 0.0 points, gate BASELINE
+Variant fp16: 24.4 MB, accuracy 91.5 pct, drop 0.5 points, gate PASS
+Variant int8: 12.4 MB, accuracy 90.5 pct, drop 1.5 points, gate PASS
+Variant int4: 6.4 MB, accuracy 86.0 pct, drop 6.0 points, gate BLOCKED
+Device tiers:
+Device d1: RAM 8192 MB, accelerator True, tier flagship, package fp16
+Device d2: RAM 6144 MB, accelerator True, tier flagship, package fp16
+Device d3: RAM 4096 MB, accelerator True, tier standard, package int8
+Device d4: RAM 3072 MB, accelerator True, tier standard, package int8
+Device d5: RAM 2048 MB, accelerator False, tier lite, package int8
+Device d6: RAM 1024 MB, accelerator False, tier below-minimum, package none (cloud)
+Signature check on signed int8 package: True
+Signature check on tampered package: False (load refused)
+Request r1 on d1 (flagship): device - ran fp16 on flagship, 96 ms
+Request r2 on d2 (flagship): device - ran fp16 on flagship, 96 ms
+Request r3 on d3 (standard): device - ran int8 on standard, 64 ms
+Request r4 on d4 (standard): device - ran int8 on standard, 64 ms
+Request r5 on d5 (lite): device - ran int8 on lite, 64 ms
+Request r6 on d6 (below-minimum): cloud - below-minimum tier
+Request r7 on d3 (standard): cloud - battery below 20 pct
+Request r8 on d4 (standard): cloud - device hot
+Request r9 on d2 (flagship): device - ran fp16 on flagship, 96 ms
+Request r10 on d5 (lite): queued - battery below 20 pct, offline
+Request r11 on d1 (flagship): queued - device hot, offline
+Request r12 on d6 (below-minimum): queued - below-minimum tier, offline
+Routes: device 6, cloud 3, queued 3 of 12 requests
+Cloud fallback cost: $0.012 for 3 requests
+Telemetry: 12 requests, routes {'device': 6, 'cloud': 3, 'queued': 3}, latency buckets {'0-50': 0, '51-100': 6, '101-150': 0, '151+': 0}, local p95 96 ms, raw inputs included False
+Rollout good build stage 1 pct: 10 devices, crash 0.4 pct, ok
+Rollout good build stage 10 pct: 100 devices, crash 0.6 pct, ok
+Rollout good build stage 50 pct: 500 devices, crash 0.8 pct, ok
+Rollout good build stage 100 pct: 1000 devices, crash 0.9 pct, ok
+Rollout bad build stage 1 pct: 10 devices, crash 0.5 pct, ok
+Rollout bad build stage 10 pct: 100 devices, crash 3.4 pct, ROLLBACK
+Rollback restored the previous signed build on the whole fleet
+Offline queue: 6 entries in, 5 synced, 1 duplicate dropped
+ALL TESTS PASSED
