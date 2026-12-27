@@ -1,0 +1,33 @@
+MULTIMODAL VIDEO UNDERSTANDING AND SEARCH: DEMO RUN
+Blocked at ingestion: v6 (rights expired), never processed
+Blocked at ingestion: v7 (consent missing), never processed
+Rights gate: 6 cleared, 2 blocked of 8 videos
+Video v1: 3600 s, h264, mezzanine mp4-720p-normalised, shots 24, frames sampled 102 of budget 360
+Video v2: 1800 s, h264, mezzanine mp4-720p-normalised, shots 18, frames sampled 69 of budget 180
+Video v3: 1200 s, h264, mezzanine mp4-720p-normalised, shots 15, frames sampled 55 of budget 120
+Video v4: 2400 s, h264, mezzanine mp4-720p-normalised, shots 20, frames sampled 80 of budget 240
+Video v5: 600 s, h264, mezzanine mp4-720p-normalised, shots 10, frames sampled 35 of budget 60
+Sampling: 341 frames total, budget 960 frames at most 6 per minute
+Low confidence segment v2 at 600 s: 0.62 below 0.75, routed to stronger pass
+Transcription: 10 segments, 1 routed to a stronger pass
+Diarization: speakers spk-1, spk-2, spk-3, spk-4 across 10 segments
+OCR kept for v1: AGENDA: INDEXING AT SCALE
+OCR kept for v4: RIGHTS BEFORE INDEXING
+OCR kept for v5: ARCHIVES 2026
+OCR: 5 hits, 3 kept, 2 dropped as transcript duplicates
+Moderation: 1 segment held out of the index for review
+Index: 12 entries, embedding dim 512, every entry carries start, end, speaker, language, rights
+Search for 'index': 3 hits, first at v1 300 s
+Query time rights filter: a stale v6 entry returns 0 hits
+Evaluation en: 11 of 12 moments found, recall 0.917, mean timestamp error 4.2 s, WER 8.5 pct, gate PASS
+Evaluation es: 4 of 5 moments found, recall 0.8, mean timestamp error 6.8 s, WER 11.2 pct, gate PASS
+Evaluation fr: 3 of 3 moments found, recall 1.0, mean timestamp error 5.1 s, WER 10.4 pct, gate PASS
+Evaluation total: 18 of 20 moments found
+Cost estimate for 2.67 hours of cleared video: transcode $1.20, transcription $2.40, vision $1.60, total $5.20
+Cache by content hash: first run hit False, rerun hit True, same result True
+Retries: v2 stage recovered on attempt 2 (ok); v8 failed 3 attempts and went to the dead letter queue (dlq)
+Reprocessing on asr-v4: rebuilds transcription, alignment-embedding, indexing (3 of 7 stages), other stages keep their cached assets
+Reprocessing on embed-v3: rebuilds alignment-embedding, indexing (2 of 7 stages), other stages keep their cached assets
+Reprocessing on ocr-v3: rebuilds ocr, alignment-embedding, indexing (3 of 7 stages), other stages keep their cached assets
+Lineage: 10 derived asset records, each with source hash, model and code version pipeline-1.4.0
+ALL TESTS PASSED
