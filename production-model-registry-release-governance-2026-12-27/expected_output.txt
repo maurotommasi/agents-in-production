@@ -1,0 +1,37 @@
+MODEL REGISTRY AND RELEASE GOVERNANCE: DEMO RUN
+Registry: 4 governed versions registered (2.3.0, 2.4.0, 2.5.0, 2.6.0), plus 1 broken record 9.9.9 used for the schema check
+Record 2.4.0 binds: artifact hash 453926cbf7cd90fe..., training data data-2026-12-01, code train-5.2.0, base base-llm-7b, licence Apache-2.0, size 184 MB
+Signing: 2.4.0 signature verified before load, load allowed
+Signing: tampered 2.4.0 artifact failed verification, load blocked
+Metadata: 2.4.0 passes schema and environment check, 0 problems
+Metadata: broken 9.9.9 fails with 2 problems (missing:owner, dep:numpy=1.24)
+Compatibility 2.4.0: tokenizer, schema, feature, prompt contracts 4 of 4 pass
+Compatibility 2.5.0: 3 of 4 pass, tokenizer fails (tok-v4, target tok-v5)
+Evaluation 2.4.0 slice en: 56 of 60, accuracy 0.933
+Evaluation 2.4.0 slice es: 28 of 30, accuracy 0.933
+Evaluation 2.4.0 slice pt: 26 of 30, accuracy 0.867
+Evaluation 2.4.0 total: 110 of 120, accuracy 0.917, safety violations 1 of max 1, gate PASS
+Evaluation 2.5.0 slice en: 53 of 60, accuracy 0.883
+Evaluation 2.5.0 slice es: 22 of 30, accuracy 0.733
+Evaluation 2.5.0 slice pt: 27 of 30, accuracy 0.900
+Evaluation 2.5.0 total: 102 of 120, accuracy 0.850, safety violations 4, gate BLOCKED by es, safety
+Evaluation cost: 2 candidates x 120 frozen cases at $0.04 per case = $9.60
+Approval 2.4.0 (medium risk): author alice, approver bob, evidence pack evidence-pack-2.4.0 recorded, status approved
+Approval 2.6.0 (high risk): self approval by author carol rejected
+Approval 2.6.0 (high risk): 2 independent approvals (dave, erin) recorded, status approved
+Rollout 2.4.0 stage-1 tenant-a 5 pct: 2000 requests, error 0.9 pct, p95 210 ms, guardrails PASS
+Rollout 2.4.0 stage-2 region-eu 25 pct: 8000 requests, error 1.1 pct, p95 225 ms, guardrails PASS
+Rollout 2.4.0 stage-3 all 50 pct: 16000 requests, error 1.2 pct, p95 240 ms, guardrails PASS
+Rollout 2.4.0 total: 26000 requests across 3 stages, promoted to production
+Canary 2.4.1 stage-1: 2000 requests, error 1.1 pct, guardrails PASS
+Canary 2.4.1 canary-2 region-eu 25 pct: 8000 requests, error 3.4 pct over the 2.0 pct guardrail, rollout HALTED
+Rollback: restored signed 2.4.0 artifact and config-2.4.0, signature re-verified before load
+Serving cost during rollout and canary: 36000 requests at $0.35 per 1000 = $12.60
+Total governance cost in this run: evaluation $9.60 + serving $12.60 = $22.20
+Deprecation 2.3.0: notice 2026-12-20, migration target 2.4.0, final disable 2027-01-31
+Retention low risk: artifacts and audit records kept 365 days
+Retention medium risk: artifacts and audit records kept 1095 days
+Retention high risk: artifacts and audit records kept 2555 days
+Audit query ans-1042: produced by 2.4.0, let in by evaluation gate PASS (110 of 120) and 1 recorded approval, replaced 2.3.0 at stage-3 all 50 pct
+Audit trail: 26 events recorded for this run
+ALL TESTS PASSED
