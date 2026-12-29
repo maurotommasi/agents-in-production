@@ -1,0 +1,54 @@
+PRODUCTION MODEL DISTILLATION AND COMPRESSION: DEMO RUN
+Task contract: Classify a support message into billing, technical, account or shipping, and return the class probabilities
+Contract gaps: overall max 0.04, per slice max 0.05; budgets p95 60 ms, cost $0.50 per 1000 requests
+Teacher pinned: teacher-7b-v3 version 3.2.1, weights hash 63a90d8aa8b7dff7, tokenizer tok-v5, 7000 M parameters, 26800 MB fp32
+Dataset raw rows: 1800 (1200 real, 480 synthetic, plus planted duplicates and leaks)
+Dataset after dedup: 1704, duplicates removed 96
+Dataset after decontamination: 1680 training rows, eval overlap removed 24
+Teacher labelling: 1680 rows labelled at $0.011 per row = $18.48
+Soft labels at temperature 2.0: first row top class probability 0.328 softened from teacher top 0.400
+Epoch 1: hard 1.182, soft 2.431, intermediate 0.842, combined 1.897
+Epoch 2: hard 0.914, soft 1.876, intermediate 0.617, combined 1.462
+Epoch 3: hard 0.703, soft 1.402, intermediate 0.438, combined 1.096
+Epoch 4: hard 0.551, soft 1.087, intermediate 0.311, combined 0.849
+Epoch 5: hard 0.447, soft 0.864, intermediate 0.226, combined 0.675
+Epoch 6: hard 0.382, soft 0.711, intermediate 0.168, combined 0.558
+Training: combined loss 1.897 at epoch 1 to 0.558 at epoch 6, weights hard 0.3, soft 0.6, intermediate 0.1
+Intermediate matching: layer gap 0.184 before the matching loss, 0.041 after
+State teacher fp32: 26800 MB, 7000 M parameters, the pinned teacher, too costly to serve
+State student fp32 distilled: 880 MB, 220 M parameters, after 6 epochs of distillation
+State student pruned 30 pct: 616 MB, 154 M parameters, structured pruning of channels
+State student pruned + recovered: 616 MB, 154 M parameters, recovery pass after pruning
+State student int8 quantized: 158 MB, 154 M parameters, int8 weights, fp32 activations
+State student int8 + recovered: 158 MB, 154 M parameters, recovery pass after quantization
+Compression: teacher 26800 MB to final student 158 MB, 169.6x smaller
+Parity student fp32 distilled: student 219 of 240 against teacher 225, overall gap 0.025, PASS
+Parity student pruned + recovered: student 217 of 240 against teacher 225, overall gap 0.033, PASS
+Parity student int8 quantized: student 208 of 240 against teacher 225, overall gap 0.071, BLOCKED by language es, language pt, tenant free, tenant enterprise, length short, length long, risk low, risk high, overall
+Parity student int8 + recovered: student 218 of 240 against teacher 225, overall gap 0.029, PASS
+Parity slice language en: teacher 0.960, student 0.940, gap 0.020 of max 0.05
+Parity slice language es: teacher 0.929, student 0.886, gap 0.043 of max 0.05
+Parity slice language pt: teacher 0.914, student 0.886, gap 0.029 of max 0.05
+Parity slice tenant free: teacher 0.933, student 0.908, gap 0.025 of max 0.05
+Parity slice tenant enterprise: teacher 0.942, student 0.908, gap 0.033 of max 0.05
+Parity slice length short: teacher 0.938, student 0.912, gap 0.025 of max 0.05
+Parity slice length long: teacher 0.938, student 0.900, gap 0.037 of max 0.05
+Parity slice risk low: teacher 0.944, student 0.911, gap 0.033 of max 0.05
+Parity slice risk high: teacher 0.917, student 0.900, gap 0.017 of max 0.05
+Parity evaluation cost: 4 student states x 240 frozen cases at $0.04 = $38.40
+Budgets: student p95 58 ms of max 60 ms (teacher p95 840 ms), weights 158 MB, cold start 0.9 s against teacher 14.0 s
+Budgets: student cost $0.32 per 1000 requests of max $0.50, teacher cost $4.20 per 1000
+Rollout shadow 0 pct: 5000 requests, 310 low confidence sent to teacher (6.2 pct), guardrails PASS
+Rollout stage-1 5 pct: 4000 requests, 228 low confidence sent to teacher (5.7 pct), guardrails PASS
+Rollout stage-2 25 pct: 12000 requests, 694 low confidence sent to teacher (5.8 pct), guardrails PASS
+Rollout stage-3 50 pct: 20000 requests, 1152 low confidence sent to teacher (5.8 pct), guardrails PASS
+Rollout total: 41000 requests, 2384 fallbacks to the teacher, student promoted to 50 pct share
+Rollout serving cost: $22.37 blended against $172.20 if the teacher had served all 41000 requests
+Drift week-1: 62 disagreements in 2000 rescored samples = 3.10 pct, limit 5.0 pct, ok
+Drift week-2: 71 disagreements in 2000 rescored samples = 3.55 pct, limit 5.0 pct, ok
+Drift week-3: 84 disagreements in 2000 rescored samples = 4.20 pct, limit 5.0 pct, ok
+Drift week-4: 121 disagreements in 2000 rescored samples = 6.05 pct, limit 5.0 pct, TRIGGER
+Drift action at week-4: retraining triggered, student share rolled back to shadow, high risk traffic returned to the teacher
+Total pipeline cost in this run: labelling $18.48 + parity evaluation $38.40 + rollout serving $22.37 = $79.25
+Events recorded: 17
+ALL TESTS PASSED
