@@ -1,0 +1,29 @@
+PRODUCTION AI CUSTOMER SUPPORT RESOLUTION: DEMO RUN
+Run date 2026-12-29, max verified article age 365 days
+Ingestion: 18 raw tickets (email 7, chat 7, voice 4), duplicates removed 2, normalised 16
+Normalised by channel: email 6, chat 6, voice 4
+Classification tiers: autonomous 7, draft 0, tool_action 5, human_safety 4
+Retrieval: 13 tickets matched a verified article, stale articles rejected 3
+Stale check: HC-105 age 941 days exceeds 365, rejected for refund_request, HC-103 used instead
+Tool actions: attempted 5, done 5, duplicate replay duplicate_blocked, unconfirmed blocked_unconfirmed, undo of first action undone
+Tool actions standing after undo: 4
+Human handoff: 4 packets, each with transcript, classification, retrieved sources, actions tried and risk reason
+Handoff T-05: intent account_safety, risk high, language en, segment standard
+Handoff T-06: intent privacy_request, risk high, language en, segment standard
+Handoff T-07: intent abuse_report, risk high, language en, segment standard
+Handoff T-16: intent safety_report, risk high, language en, segment standard
+Resolution verification: customer confirmed 11, reopened 1, verified resolved 10
+Reopen handling: reopened ticket returns to draft tier with full history, not counted as verified resolved
+Evaluation intent password_reset: verified 4 of 4
+Evaluation intent delivery_status: verified 2 of 3
+Evaluation intent refund_request: verified 2 of 3
+Evaluation intent plan_change: verified 2 of 2
+Evaluation language en: verified 8 of 9
+Evaluation language es: verified 1 of 2
+Evaluation language pt: verified 1 of 1
+Evaluation segment standard: verified 6 of 8
+Evaluation segment premium: verified 4 of 4
+Cost: model $0.64 for 16 tickets, tool $0.10 for 5 actions, human $19.20 for 4 handoffs at 6 minutes
+Cost total $19.94, verified resolved 10, cost per verified resolved ticket $1.99
+Events recorded: 25
+ALL TESTS PASSED
